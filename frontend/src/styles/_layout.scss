@@ -1,0 +1,87 @@
+@use 'variables' as *;
+
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.row {
+    display: flex;
+}
+ 
+.l-flexbox {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+   
+    --l-flexbox-gap: 1.5rem;
+    --l-flexbox-els-in-row: 1;
+    gap: var(--l-flexbox-gap);
+   
+    @for $n from 1 through 12 {
+        &-#{$n} {
+            --l-flexbox-els-in-row: #{$n};
+        }
+ 
+        &-sm-#{$n} {
+            @media (min-width: $bp-s) {
+                --l-flexbox-els-in-row: #{$n};
+            }
+        }
+ 
+        &-md-#{$n} {
+            @media (min-width: $bp-m) {
+                --l-flexbox-els-in-row: #{$n};
+            }
+        }
+ 
+        &-lg-#{$n} {
+            @media (min-width: $bp-l) {
+                --l-flexbox-els-in-row: #{$n};
+            }
+        }
+ 
+        &-xl-#{$n} {
+            @media (min-width: $bp-xl) {
+                --l-flexbox-els-in-row: #{$n};
+            }
+        }
+    }
+
+    &.l-gap {
+        @for $n from 1 through 12 {
+            &-#{$n} {
+                --l-flexbox-gap: #{$n * 0.25}rem;
+            }
+
+            &-sm-#{$n} {
+                @media (min-width: $bp-s) {
+                    --l-flexbox-gap: #{$n * 0.25}rem;
+                }
+            }
+
+            &-md-#{$n} {
+                @media (min-width: $bp-m) {
+                    --l-flexbox-gap: #{$n * 0.25}rem;
+                }
+            }
+
+            &-lg-#{$n} {
+                @media (min-width: $bp-l) {
+                    --l-flexbox-gap: #{$n * 0.25}rem;
+                }
+            }
+
+            &-xl-#{$n} {
+                @media (min-width: $bp-xl) {
+                    --l-flexbox-gap: #{$n * 0.25}rem;
+                }
+            }
+        }
+    }
+ 
+    .l-flexbox-el {
+        flex: 0 0 calc(100% / var(--l-flexbox-els-in-row) - var(--l-flexbox-gap) * (var(--l-flexbox-els-in-row) - 1) / var(--l-flexbox-els-in-row));
+    }
+}

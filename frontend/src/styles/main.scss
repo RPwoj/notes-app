@@ -1,8 +1,9 @@
 @use './pages/notes';
 @use './pages/login';
 @use './pages/register';
-@use './components/note-form';
-@use './components/notes-list';
+@use './layout';
+@use './components';
+
 
 :root {
 	font-family: 'DM Sans', 'Segoe UI', sans-serif;

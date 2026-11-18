@@ -2,6 +2,7 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Notes from './pages/Notes.jsx'
 import MyAccount from './pages/MyAccount.jsx'
+import Header from './components/Header.jsx'
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { isLoggedIn, removeStoredToken } from './api/user.js'
@@ -40,6 +41,7 @@ function Logout() {
 function App() {
   return (
     <BrowserRouter>
+    <Header />
       <Routes>
         <Route
           path="/login"
