@@ -7,7 +7,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use App\Dto\NoteUpdateDto;
+use App\Entity\User;
 use App\Service\NoteService;
+use App\Service\AiService;
 use DateTime;
 use DateTimeZone;
 use App\Entity\Note;
@@ -204,5 +206,16 @@ final class NoteController extends AbstractController
                 'error' => 'Operation delete failed.'
             ], 500);
         }
+    }
+
+    #[Route('/notes-summary', methods: ['POST'])]
+    public function aiSummary(AiService $aiService): JsonResponse
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            return $this->json(['error' => 'Authentication required.'], 401);
+        }
+
+        return $this->json($aiService->makeSummary($user));
     }
 }
