@@ -89,3 +89,18 @@ export async function deleteNote(id) {
     const result = await response.json();
     return result;
 }
+
+export async function makeSummary() {
+    const token = getStoredToken();
+
+    const data = await fetch(`${API_URL}/notes-summary`, {
+        method: 'POST',
+        headers: {
+            Authorization: `Bearer ${token}`
+        },
+    });
+
+    const result = await data.json();
+
+    return result;
+}

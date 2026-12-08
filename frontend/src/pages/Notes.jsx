@@ -2,17 +2,17 @@ import { useState, useEffect } from 'react'
 import NotesList from '../components/NotesList.jsx'
 import Button from '../components/Button.jsx'
 import NoteFormCreate from '../components/NoteFormCreate.jsx'
-import { getAllUserNotes } from '../api/note.js'
+import { getAllUserNotes, makeSummary } from '../api/note.js'
 
 export default function Notes() {
   const [notes, setNotes] = useState([]);
   const [formVisible, setFormVisible] = useState(false);
   const [addedNote, setAddedNote] = useState(null);
+  const [summary, setSummary] = useState(null);
 
   useEffect(() => {
     getAllUserNotes()
       .then((notes) => {
-        console.log('Fetched notes:', notes);
         setNotes(notes);
       })
       .catch((error) => {
@@ -30,6 +30,14 @@ export default function Notes() {
         console.error('Error fetching notes:', error);
       });
   },[addedNote]);
+
+  const showSummary = async () => {
+    const summaryData = await makeSummary();
+    setSummary(summaryData.summary);
+    console.log('ssssss');
+    console.log(summary);
+    console.log('ssssss');
+  }
   
   
   const showForm = () => setFormVisible((visible) => !visible);
@@ -49,7 +57,7 @@ export default function Notes() {
           {notes.length} {notes.length === 1 ? 'note' : 'notes'}
         </span>
       </header>
-      <Button text="ai summary" />
+      <Button text="ai summary" onclickfunction={showSummary} />
       <Button
         onclickfunction={showForm}
         aria-expanded={formVisible}
