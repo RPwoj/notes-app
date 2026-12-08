@@ -34,13 +34,17 @@ export default function Notes() {
   const showSummary = async () => {
     const summaryData = await makeSummary();
     setSummary(summaryData.summary);
-    console.log('ssssss');
-    console.log(summary);
-    console.log('ssssss');
   }
   
   
   const showForm = () => setFormVisible((visible) => !visible);
+  const formattedSummary = summary
+    ? summary
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\r?\n/g, '<br />')
+    : '';
 
   return (
     <main className="notes-page">
@@ -57,6 +61,14 @@ export default function Notes() {
           {notes.length} {notes.length === 1 ? 'note' : 'notes'}
         </span>
       </header>
+      <div className="notes-summary">
+        {formattedSummary && (
+          <p
+            className="notes-summary__text"
+            dangerouslySetInnerHTML={{ __html: formattedSummary }}
+          />
+        )}
+      </div>
       <Button text="ai summary" onclickfunction={showSummary} />
       <Button
         onclickfunction={showForm}
