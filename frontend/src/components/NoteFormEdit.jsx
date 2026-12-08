@@ -1,6 +1,7 @@
 import { getNote, updateNote } from "../api/note.js";
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import Button from './Button.jsx';
 
 export default function NoteFormEdit(props) {
     
@@ -46,8 +47,8 @@ export default function NoteFormEdit(props) {
                 <input name="title" type="text" {...register('title')} value={currentTitle} onChange={e => setCurrentTitle(e.target.value)} />
                 <label htmlFor="content">Content</label>
                 <textarea name="content" {...register('content')} value={currentContent} onChange={e => setCurrentContent(e.target.value)} />
-                <button type="submit">Save changes</button>
-                <button>abort</button>
+                <Button type="submit" text="Save changes" />
+                <Button text="abort" />
             </form>
         </div>
     )

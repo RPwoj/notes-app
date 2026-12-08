@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form'
 import { useState } from 'react'
 import { register as registerUser } from '../api/user'
 import { useNavigate } from 'react-router-dom';
+import Button from '../components/Button.jsx';
 
 
 export default function Register() {
@@ -41,7 +42,7 @@ export default function Register() {
                 <div className="success-message">
                     <p>{successMessage}</p>
                     <p>check your email for confirmation</p>
-                    <button onClick={() => navigate('/login')}>Go to Login</button>
+                    <Button onclickfunction={() => navigate('/login')} text="Go to Login" />
                 </div>
             ) : (
             <form onSubmit={handleSubmit(onSubmit)}>
@@ -70,7 +71,7 @@ export default function Register() {
                     {errorMessage && <span className="error">{errorMessage}</span>}
                     {successMessage && <span className="success">{successMessage}</span>}
                 </div>
-                <button type="submit">Submit</button>
+                <Button type="submit" text="Submit" />
             </form>
             )}
         </div>

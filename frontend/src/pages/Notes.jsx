@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import NotesList from '../components/NotesList.jsx'
+import Button from '../components/Button.jsx'
 import NoteFormCreate from '../components/NoteFormCreate.jsx'
 import { getAllUserNotes } from '../api/note.js'
 
@@ -48,9 +49,12 @@ export default function Notes() {
           {notes.length} {notes.length === 1 ? 'note' : 'notes'}
         </span>
       </header>
-      <button className="" onClick={showForm} aria-expanded={formVisible}>
-        {formVisible ? 'Hide note form' : 'Add note'}
-      </button>
+      <Button text="ai summary" />
+      <Button
+        onclickfunction={showForm}
+        aria-expanded={formVisible}
+        text={formVisible ? 'Hide note form' : 'Add note'}
+      />
       <div
         className={`form-container${formVisible ? ' form-container--open' : ''}`}
         aria-hidden={!formVisible}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { createNote } from '../api/note.js';
+import Button from './Button.jsx';
 
 export default function NoteFormCreate(props) {
     const { register, handleSubmit, reset } = useForm();
@@ -29,7 +30,7 @@ export default function NoteFormCreate(props) {
                 <div className="error-message">
                     {errorMessage && <span>{errorMessage}</span>}
                 </div>
-                <button type="submit">Create Note</button>
+                <Button type="submit" text="Create Note" />
             </form>
         </div>
     )

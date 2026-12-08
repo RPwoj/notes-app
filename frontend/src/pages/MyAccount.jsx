@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { deleteUser, getUserData, removeStoredToken, updateUser } from '../api/user.js';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Button from '../components/Button.jsx';
 
 export default function MyAccount() {
     const navigate = useNavigate();
@@ -107,9 +108,7 @@ export default function MyAccount() {
                             </div>
                             {emailMessage && <p role="status">{emailMessage}</p>}
                             {emailError && <p className="error-message" role="alert">{emailError}</p>}
-                            <button type="submit" disabled={isEmailSubmitting}>
-                                {isEmailSubmitting ? 'Updating...' : 'Update email'}
-                            </button>
+                            <Button type="submit" disabled={isEmailSubmitting} text={isEmailSubmitting ? 'Updating...' : 'Update email'} />
                         </form>
 
                         <form onSubmit={handlePasswordSubmit(onPasswordSubmit)}>
@@ -147,23 +146,20 @@ export default function MyAccount() {
                             </div>
                             {passwordMessage && <p role="status">{passwordMessage}</p>}
                             {passwordError && <p className="error-message" role="alert">{passwordError}</p>}
-                            <button type="submit" disabled={isPasswordSubmitting}>
-                                {isPasswordSubmitting ? 'Updating...' : 'Update password'}
-                            </button>
+                            <Button type="submit" disabled={isPasswordSubmitting} text={isPasswordSubmitting ? 'Updating...' : 'Update password'} />
                         </form>
 
                         <section className="account-danger-zone" aria-labelledby="delete-account-heading">
                             <h3 id="delete-account-heading">Delete account</h3>
                             <p>This permanently deletes your account.</p>
                             {deleteError && <p className="error-message" role="alert">{deleteError}</p>}
-                            <button
+                            <Button
                                 type="button"
                                 className="delete-account-button"
-                                onClick={onDeleteAccount}
+                                onclickfunction={onDeleteAccount}
                                 disabled={isDeleting}
-                            >
-                                {isDeleting ? 'Deleting...' : 'Delete account'}
-                            </button>
+                                text={isDeleting ? 'Deleting...' : 'Delete account'}
+                            />
                         </section>
                     </>
                 )}

@@ -1,4 +1,5 @@
 import NoteFormEdit from './NoteFormEdit.jsx'
+import Button from './Button.jsx'
 import { useState } from 'react'
 import { getNote, deleteNote } from '../api/note.js'
 
@@ -72,25 +73,22 @@ function NoteItem({ note }) {
         <h2 className="notes-card__title">{noteTitle}</h2>
         <p className="notes-card__text">{noteExcerpt}</p>
         {details && <NoteItemDetails noteDetails={details} />}
-        <button
+        <Button
           className="btn btn--show-details"
-          onClick={showDetails}
+          onclickfunction={showDetails}
           disabled={detailsLoading}
           aria-expanded={detailsVisible}
-        >
-          {detailsLoading ? 'Loading...' : detailsVisible ? 'Show less' : detailsError ? 'Try again' : 'Show more'}
-        </button>
+          text={detailsLoading ? 'Loading...' : detailsVisible ? 'Show less' : detailsError ? 'Try again' : 'Show more'}
+        />
         {detailsError && <p role="alert">{detailsError}</p>}
       </div>
       <div className="notes-card__actions">
-        <button onClick={
-          () => setIsEditing(true)
-        } className="notes-card__action notes-card__action--edit">edit</button>
-        <button className="notes-card__action notes-card__action--delete" onClick={deletePending}>delete</button>
+        <Button onclickfunction={() => setIsEditing(true)} className="notes-card__action notes-card__action--edit" text="edit" />
+        <Button className="notes-card__action notes-card__action--delete" onclickfunction={deletePending} text="delete" />
       </div>
       {isEditing && (
         <div className="edit-form-holder">
-          <button className="notes-card__action notes-card__action--edit" onClick={() => setIsEditing(false)}>close</button >
+          <Button className="notes-card__action notes-card__action--edit" onclickfunction={() => setIsEditing(false)} text="close" />
           <NoteFormEdit id={note.id} editTitle={setNoteTitle} editExcerpt={setNoteExcerpt} />
         </div>
       )}

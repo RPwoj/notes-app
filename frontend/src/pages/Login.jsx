@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form'
 import { login as loginUser } from '../api/user.js'
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import Button from '../components/Button.jsx';
 
 export default function Login() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -59,7 +60,7 @@ export default function Login() {
                         />
                         {errors.password && <span className="error">{errors.password.message}</span>}
                     </div>
-                    <button type="submit">Login</button>
+                    <Button type="submit" text="Login" />
                     <div className="error-message">
                         {loginError && <span>{loginError}</span>}
                     </div>
