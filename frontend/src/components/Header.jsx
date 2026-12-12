@@ -15,16 +15,19 @@ export default function Header() {
         }
     }, [])
 
-    const links = loggedIn
-        ? [
+    const links = [
+        ...(loggedIn
+            ? [
             { label: 'Notes', to: '/notes', style: 'btn--blue' },
             { label: 'My account', to: '/my-account', style: 'btn--green' },
             { label: 'Log out', to: '/logout', style: 'btn--red' },
-        ]
-        : [
+            ]
+            : [
             { label: 'Login', to: '/login', style: 'btn--blue' },
             { label: 'Register', to: '/register', style: 'btn--green' },
-        ]
+            ]),
+        { label: 'Privacy policy', to: '/privacy-policy', style: 'btn--yellow' },
+    ]
 
     return (
         <header className="app-header">
