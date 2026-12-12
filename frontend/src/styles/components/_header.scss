@@ -1,4 +1,52 @@
-header {
-    background: var(--color-surface);
-    
+@use '../variables' as *;
+
+.app-header {
+	display: flex;
+	width: min(100% - 2rem, 1000px);
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.5rem;
+	margin: 0 auto;
+	padding: 1rem 0;
+	border-bottom: 1px solid var(--color-border);
+	background: var(--color-surface);
+
+	&__brand {
+		flex: 0 0 auto;
+		color: var(--color-ink);
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: -.03rem;
+		text-decoration: none;
+	}
+
+	&__list {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: .75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0 .85rem;
+		text-decoration: none;
+	}
+}
+
+@media (max-width: $bp-s - 1px) {
+	.app-header {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: .75rem;
+
+		&__list {
+			justify-content: flex-start;
+		}
+	}
 }
