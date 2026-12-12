@@ -108,7 +108,7 @@ export default function MyAccount() {
                             </div>
                             {emailMessage && <p role="status">{emailMessage}</p>}
                             {emailError && <p className="error-message" role="alert">{emailError}</p>}
-                            <Button type="submit" disabled={isEmailSubmitting} text={isEmailSubmitting ? 'Updating...' : 'Update email'} />
+                            <Button type="submit" classes="btn--blue" disabled={isEmailSubmitting} text={isEmailSubmitting ? 'Updating...' : 'Update email'} />
                         </form>
 
                         <form onSubmit={handlePasswordSubmit(onPasswordSubmit)}>
@@ -146,7 +146,7 @@ export default function MyAccount() {
                             </div>
                             {passwordMessage && <p role="status">{passwordMessage}</p>}
                             {passwordError && <p className="error-message" role="alert">{passwordError}</p>}
-                            <Button type="submit" disabled={isPasswordSubmitting} text={isPasswordSubmitting ? 'Updating...' : 'Update password'} />
+                            <Button type="submit" classes="btn--green" disabled={isPasswordSubmitting} text={isPasswordSubmitting ? 'Updating...' : 'Update password'} />
                         </form>
 
                         <section className="account-danger-zone" aria-labelledby="delete-account-heading">
@@ -155,7 +155,7 @@ export default function MyAccount() {
                             {deleteError && <p className="error-message" role="alert">{deleteError}</p>}
                             <Button
                                 type="button"
-                                className="delete-account-button"
+                                classes="btn--red"
                                 onclickfunction={onDeleteAccount}
                                 disabled={isDeleting}
                                 text={isDeleting ? 'Deleting...' : 'Delete account'}

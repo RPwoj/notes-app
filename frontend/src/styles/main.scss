@@ -6,34 +6,84 @@
 
 
 :root {
-	font-family: 'DM Sans', 'Segoe UI', sans-serif;
-	color: #26352f;
-	background: #f7f8f5;
+	font-family: monospace;
+	color: var(--color-ink);
+	background: var(--color-page);
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 
-	--color-ink: #26352f;
-	--color-muted: #7a8780;
-	--color-accent: #34765b;
-	--color-accent-soft: #e9f1eb;
-	--color-border: #e6eae5;
-	--color-surface: #fff;
-	--shadow-card: 0 14px 35px rgba(38, 53, 47, .055);
+	--color-page: #ffffff;
+	--color-ink: #000000;
+	--color-muted: #595959;
+	--color-accent: #000000;
+	--color-accent-rgb: 0, 0, 0;
+	--color-accent-soft: #f2f2f2;
+	--color-border: #000000;
+	--color-surface: #ffffff;
+	--color-success: #24563f;
+	--color-success-soft: #f0f7f1;
+	--color-success-border: #c7dfcf;
+	--color-error: #8b3731;
+	--color-error-hover: #8e342f;
+	--shadow-card: 6px 6px #000000;
+	--shadow-control: 2px 2px #000000;
+	--shadow-control-inset: 2px 2px inset #000000;
 }
 
 * {
 	box-sizing: border-box;
 }
 
+.btn {
+	min-height: 2.9rem;
+	margin-top: .25rem;
+	border: 1px solid var(--color-border);
+	background: var(--color-surface);
+	color: var(--color-ink);
+	cursor: pointer;
+	font: inherit;
+	font-size: .95rem;
+	font-weight: 600;
+	box-shadow: var(--shadow-control);
+	transition: box-shadow 150ms ease;
+
+	&:hover {
+		box-shadow: var(--shadow-control-inset);
+	}
+
+	&:focus-visible {
+		outline: 3px solid rgba(var(--color-accent-rgb), .3);
+		outline-offset: 2px;
+	}
+
+	&--ai {
+		background: linear-gradient(90deg, #ffc4ce , #77fdfd, #ecbdff);
+	}
+
+	&--yellow {
+		background: rgb(255, 255, 220);
+	}
+	
+	&--red {
+		background: rgb(255, 227, 227);
+	}
+	
+	&--green {
+		background: rgb(222, 255, 222);
+	}
+	
+	&--blue {
+		background: rgb(231, 231, 255);
+	}
+}
+
 body {
 	min-width: 320px;
 	min-height: 100vh;
 	margin: 0;
-	background:
-		radial-gradient(ellipse at 80% 0%, rgba(219, 234, 220, .45), transparent 36rem),
-		#f7f8f5;
+	background: var(--color-page);
 }
 
 #root {

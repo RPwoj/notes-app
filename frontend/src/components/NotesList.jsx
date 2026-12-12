@@ -74,7 +74,7 @@ function NoteItem({ note }) {
         <p className="notes-card__text">{noteExcerpt}</p>
         {details && <NoteItemDetails noteDetails={details} />}
         <Button
-          className="btn btn--show-details"
+          className="btn btn--yellow btn--show-details"
           onclickfunction={showDetails}
           disabled={detailsLoading}
           aria-expanded={detailsVisible}
@@ -83,8 +83,8 @@ function NoteItem({ note }) {
         {detailsError && <p role="alert">{detailsError}</p>}
       </div>
       <div className="notes-card__actions">
-        <Button onclickfunction={() => setIsEditing(true)} className="notes-card__action notes-card__action--edit" text="edit" />
-        <Button className="notes-card__action notes-card__action--delete" onclickfunction={deletePending} text="delete" />
+        <Button onclickfunction={() => setIsEditing(true)} className="btn btn--blue notes-card__action" text="edit" />
+        <Button className="btn btn--red notes-card__action--delete" onclickfunction={deletePending} text="delete" />
       </div>
       {isEditing && (
         <div className="edit-form-holder">

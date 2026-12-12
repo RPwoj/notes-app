@@ -69,11 +69,12 @@ export default function Notes() {
           />
         )}
       </div>
-      <Button text="ai summary" onclickfunction={showSummary} />
+      <Button text="ai summary" onclickfunction={showSummary} classes="btn--ai" />
       <Button
         onclickfunction={showForm}
         aria-expanded={formVisible}
         text={formVisible ? 'Hide note form' : 'Add note'}
+        classes="btn--green"
       />
       <div
         className={`form-container${formVisible ? ' form-container--open' : ''}`}
