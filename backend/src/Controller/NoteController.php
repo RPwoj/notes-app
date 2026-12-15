@@ -10,12 +10,10 @@ use App\Dto\NoteUpdateDto;
 use App\Entity\User;
 use App\Service\NoteService;
 use App\Service\AiService;
-use DateTime;
-use DateTimeZone;
-use App\Entity\Note;
 use App\Dto\NotePostDto;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use App\Security\NoteVoter;
+use App\Http\ApiResponse;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
 
 final class NoteController extends AbstractController
 {
@@ -23,11 +21,13 @@ final class NoteController extends AbstractController
     public function index(NoteService $noteService): JsonResponse
     {
         $user = $this->getUser();
+        if (!$user instanceof User) {
+            return ApiResponse::error('unauthorized', 'Authentication required.', 401);
+        }
+
         $result = $noteService->getNotes($user);
 
-        return $this->json(
-            $result,
-        );
+        return ApiResponse::success($result);
     }
 
     #[Route('/note/{id}',  methods: ['GET'])]
@@ -35,21 +35,20 @@ final class NoteController extends AbstractController
     {
         $result = $noteService->getNote($id);
 
-        $this->denyAccessUnlessGranted('view', $result);
-        
-        if ($result) {
-           return $this->json([
-                'title' => $result->getTitle(),
-                'content' => $result->getContent(),
-                'created' => $result->getCreated(),
-                'edited' => $result->getEdited(),
-                'favorite' => $result->isFavorite(),
-            ]);
-        } else {
-            return $this->json([
-                'error' => 'Note with id ' . $id . ' doesnt exists',
-            ], 400);
+        if (!$result) {
+            return ApiResponse::error('not_found', 'Note not found.', 404);
         }
+
+        $this->denyAccessUnlessGranted('view', $result);
+
+        return ApiResponse::success([
+            'id' => $result->getId(),
+            'title' => $result->getTitle(),
+            'content' => $result->getContent(),
+            'created' => $result->getCreated(),
+            'edited' => $result->getEdited(),
+            'favorite' => $result->isFavorite(),
+        ]);
     }
 
     #[Route('/note',  methods: ['POST'])]
@@ -58,10 +57,12 @@ final class NoteController extends AbstractController
         $data = json_decode($request->getContent(), true);
         $user = $this->getUser();
 
+        if (!$user instanceof User) {
+            return ApiResponse::error('unauthorized', 'Authentication required.', 401);
+        }
+
         if (!is_array($data)) {
-            return $this->json([
-                'error' => 'Invalid JSON.',
-            ], 400);
+            return ApiResponse::error('invalid_json', 'Invalid JSON.', 400);
         }
 
         $dto = new NotePostDto();
@@ -76,20 +77,16 @@ final class NoteController extends AbstractController
                 $formattedErrors[] = $error->getMessage();
             }
 
-            return $this->json([
-                'error' => $formattedErrors,
-            ], 400);
+            return ApiResponse::error('validation_failed', 'The submitted note is invalid.', 400, $formattedErrors);
         }
 
         $result = $noteService->createNote($user, $dto);
         
-        if (!$result) {
-            return $this->json([
-                'error' => 'Unable to create note.',
-            ], 500);
+        if (!$result['success']) {
+            return ApiResponse::error('create_failed', 'Unable to create note.', 500);
         }
 
-        return $this->json([
+        return ApiResponse::success([
             'id' => $result['id'],
         ], 201);
     }
@@ -100,16 +97,12 @@ final class NoteController extends AbstractController
         $data = json_decode($request->getContent(), true);
 
         if (!is_array($data)) {
-            return $this->json([
-                'error' => 'Invalid JSON.',
-            ], 400);
+            return ApiResponse::error('invalid_json', 'Invalid JSON.', 400);
         }
 
         $note = $noteService->getNote($id);
         if(!$note) {
-            return $this->json([
-                'error' => 'Note not found.',
-            ], 404);
+            return ApiResponse::error('not_found', 'Note not found.', 404);
         }
 
         $this->denyAccessUnlessGranted('edit', $note);
@@ -120,30 +113,19 @@ final class NoteController extends AbstractController
 
         $result = $noteService->updateNote($note, $noteUpdateDto);
         
-        if (!$result) {
-            return $this->json([
-                'error' => 'Unable to update note.',
-            ], 500);
+        if (!$result['success']) {
+            return ApiResponse::error(
+                'update_failed',
+                $result['message'] ?? 'Unable to update note.',
+                400,
+                $result['errors'] ?? [],
+            );
         }
 
-        if (is_array($result) && isset($result['success']) && $result['success'] === false) {
-            return $this->json([
-                'error' => $result['errors'],
-            ], 400);
-        } elseif ($result instanceof Note) {
-            return $this->json([
-                'message' => 'Note updated successfully.',
-                'note' => [
-                    'id' => $result->getId(),
-                    'title' => $result->getTitle(),
-                    'excerpt' => $result->getExcerpt(),
-                ],
-            ]);
-        }
-
-        return $this->json(
-            $result
-        );
+        return ApiResponse::success([
+            'message' => 'Note updated successfully.',
+            'note' => $result['note'],
+        ]);
     }
 
     #[Route('/note/{id}/favorite',  methods: ['PATCH'])]
@@ -152,18 +134,18 @@ final class NoteController extends AbstractController
         $data = json_decode($request->getContent(), true);
         
         if (!is_array($data)) {
-            return $this->json([
-                'error' => 'Invalid JSON.',
-            ], 400);
+            return ApiResponse::error('invalid_json', 'Invalid JSON.', 400);
         }
 
         $note = $noteService->getNote($id);
+        if (!$note) {
+            return ApiResponse::error('not_found', 'Note not found.', 404);
+        }
+
         $this->denyAccessUnlessGranted('edit', $note);
 
         if (array_key_exists('favorite', $data) && !is_bool($data['favorite'])) {
-            return $this->json([
-                'error' => 'Field favorite must be a boolean.',
-            ], 400);
+            return ApiResponse::error('validation_failed', 'Field favorite must be a boolean.', 400);
         }
 
         $favorite = $data['favorite'] ?? null;
@@ -171,15 +153,12 @@ final class NoteController extends AbstractController
         $result = $noteService->favoriteNote($note, $favorite);
 
         if ($result['success']) {
-            return $this->json([
-                'success' => true,
+            return ApiResponse::success([
                 'favorite' => $result['favorite'],
             ]);
         }
 
-        return $this->json([
-            'error' => $result['errors'],
-        ], 400);
+        return ApiResponse::error('favorite_failed', 'Unable to update favorite status.', 400);
     }
 
     #[Route('/note/{id}',  methods: ['DELETE'])]
@@ -188,23 +167,19 @@ final class NoteController extends AbstractController
         $note = $noteService->getNote($id);
 
         if(!$note) {
-            return $this->json([
-                'error' => 'Note not found.',
-            ], 404);
+            return ApiResponse::error('not_found', 'Note not found.', 404);
         }
 
         $this->denyAccessUnlessGranted('delete', $note);
 
         $result = $noteService->deleteNote($note);
 
-        if ($result) {
-            return $this->json([
-                'message' => 'Note (id=' . $id . '), succesfully deleted.'
-            ], 200);
+        if ($result['success']) {
+            return ApiResponse::success([
+                'message' => 'Note (id=' . $id . '), successfully deleted.',
+            ]);
         } else {
-            return $this->json([
-                'error' => 'Operation delete failed.'
-            ], 500);
+            return ApiResponse::error('delete_failed', 'Unable to delete note.', 500);
         }
     }
 
@@ -213,9 +188,13 @@ final class NoteController extends AbstractController
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
-            return $this->json(['error' => 'Authentication required.'], 401);
+            return ApiResponse::error('unauthorized', 'Authentication required.', 401);
         }
 
-        return $this->json($aiService->makeSummary($user));
+        try {
+            return ApiResponse::success($aiService->makeSummary($user));
+        } catch (HttpClientException|\RuntimeException|\UnexpectedValueException|\JsonException) {
+            return ApiResponse::error('summary_unavailable', 'Unable to generate a summary right now.', 502);
+        }
     }
 }

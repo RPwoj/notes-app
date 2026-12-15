@@ -2,10 +2,10 @@
 
 namespace App\Security;
 
+use App\Http\ApiResponse;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
@@ -45,19 +45,22 @@ class AppAuthenticator extends AbstractAuthenticator
     {
         $user = $token->getUser();
         if ($user->getIsConfirmed() === false) {
-            return new JsonResponse(['error' => 'User account is not confirmed.'], Response::HTTP_FORBIDDEN);
+            return ApiResponse::error('account_unconfirmed', 'User account is not confirmed.', Response::HTTP_FORBIDDEN);
         }
         return $this->successHandler->handleAuthenticationSuccess($user, null, [
-            'message' => 'Logged in',
-            'user' => [
-                'email' => $user->getUserIdentifier(),
+            'success' => true,
+            'data' => [
+                'message' => 'Logged in',
+                'user' => [
+                    'email' => $user->getUserIdentifier(),
+                ],
             ],
         ]);
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
-        return new JsonResponse(['error' => 'Authentication failed'], Response::HTTP_UNAUTHORIZED);
+        return ApiResponse::error('authentication_failed', 'Authentication failed.', Response::HTTP_UNAUTHORIZED);
     }
 
     //    public function start(Request $request, ?AuthenticationException $authException = null): Response

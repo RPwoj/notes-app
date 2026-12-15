@@ -2,6 +2,8 @@
 namespace App\Service;
 
 use App\Entity\User;
+use App\Dto\UserPatchDto;
+use App\Dto\UserPostDto;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -21,14 +23,16 @@ class UserService
             'email' => $user->getEmail(),
         ];
     }
-    
-    public function createUser(object $dto): array
+
+    public function createUser(UserPostDto $dto): array
     {
         $userRepository = $this->entityManager->getRepository(User::class);
         $userExists = $userRepository->findOneBy(['email' => $dto->email]);
         if ($userExists) {
             return [
-                'error' => 'User with email ' . $dto->email . ' already exists.',
+                'success' => false,
+                'errorCode' => 'email_exists',
+                'message' => 'User with email ' . $dto->email . ' already exists.',
             ];
         }
 
@@ -48,11 +52,13 @@ class UserService
 
         if (!$user->getId()) {
             return [
-                'error' => 'Failed to create user.',
+                'success' => false,
+                'message' => 'Failed to create user.',
             ];
         }
 
         return [
+            'success' => true,
             'id' => $user->getId(),
             'email' => $user->getEmail(),
             'confirmationToken' => $user->getConfirmationToken(),
@@ -102,22 +108,8 @@ class UserService
         ];
     }
 
-    public function editUser(?User $user, object $dto): array
+    public function editUser(User $user, UserPatchDto $dto): array
     {
-        if (!$user) {
-            return [
-                'success' => false,
-                'message' => 'You must be logged in to update your account.'
-            ];
-        }
-
-        if (!$dto) {
-            return [
-                'success' => false,
-                'message' => 'Account update data is missing.'
-            ];
-        }
-
         $passwordProvided = $dto->password !== null || $dto->passwordRepeated !== null;
         $emailProvided = $dto->email !== null;
 
@@ -191,15 +183,8 @@ class UserService
         return $result;
     }
 
-    public function deleteUser(?User $user): array
+    public function deleteUser(User $user): array
     {
-        if (!$user) {
-            return [
-                'success' => false,
-                'message' => 'User not authenticated.'
-            ];
-        }
-
         $this->entityManager->remove($user);
         $this->entityManager->flush();
 

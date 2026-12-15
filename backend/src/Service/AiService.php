@@ -17,7 +17,7 @@ class AiService
 
     private function callApi(User $user): array
     {
-        $notes = $this->noteService->getNotes($user) ?? [];
+        $notes = $this->noteService->getNotes($user);
         $dataToSummary = [
             'titles' => [],
             'count' => count($notes),

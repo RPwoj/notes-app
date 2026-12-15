@@ -21,13 +21,11 @@ class NoteService
         $this->validator = $validator;
     }
 
-    public function getNotes(User $user): ?array
+    public function getNotes(User $user): array
     {
         $result = [];
 
         $notes = $this->entityManager->getRepository(Note::class)->findBy(['owner' => $user]);
-
-        if (!$notes) return null;
 
         foreach($notes as $note) {
             $result[] = [
@@ -48,11 +46,11 @@ class NoteService
         return $this->entityManager->getRepository(Note::class)->find($id);
     }
 
-    public function createNote(User $user, NotePostDto $dto)
+    public function createNote(User $user, NotePostDto $dto): array
     {
         $datetime = new DateTime('now', new DateTimeZone('Europe/Warsaw'));
         $note = new Note();
-        $note->setTitle($dto->title);   
+        $note->setTitle($dto->title);
         $note->setContent($dto->content);
         $note->setCreated($datetime);
         $note->setEdited($datetime);
@@ -67,15 +65,13 @@ class NoteService
         ];
     }
 
-    public function updateNote(Note $note, NoteUpdateDto $dto)
+    public function updateNote(Note $note, NoteUpdateDto $dto): array
     {
         $datetime = new DateTime('now', new DateTimeZone('Europe/Warsaw'));
         $updated = false;
 
         $currentTitle = $note->getTitle();
         $currentContent = $note->getContent();
-
-        $changedData = [];
 
         $errors = $this->validator->validate($dto);
 
@@ -88,6 +84,7 @@ class NoteService
 
             $result = [
                 'success' => false,
+                'message' => 'The submitted note is invalid.',
                 'errors' => $formattedErrors,
             ];
 
@@ -98,17 +95,13 @@ class NoteService
             if ($currentTitle != $dto->title) {
                 $note->setTitle($dto->title);
                 $updated = true;
-                $changedData['title']['from'] = $currentTitle;
-                $changedData['title']['to'] = $dto->title;
             }
         }
-            
+
         if ($dto->content !== null) {
             if ($currentContent !== $dto->content) {
                 $note->setContent($dto->content);
                 $updated = true;
-                $changedData['content']['from'] = $currentContent;
-                $changedData['content']['to'] = $dto->content;
             }
         }
 
@@ -116,26 +109,25 @@ class NoteService
             $note->setEdited($datetime);
             $this->entityManager->persist($note);
             $this->entityManager->flush();
-            return $note;
-        } elseif (!$updated && empty($changedData)) {
+            return [
+                'success' => true,
+                'note' => [
+                    'id' => $note->getId(),
+                    'title' => $note->getTitle(),
+                    'excerpt' => $note->getExcerpt(),
+                ],
+            ];
+        } else {
             return [
                 'success' => false,
-                'errors' => 'No changes were made to the note.',
+                'message' => 'No changes were made to the note.',
+                'errors' => ['No changes were made to the note.'],
             ];
         }
-        
-        return false;
     }
 
     public function favoriteNote(Note $note, ?bool $favorite = null): array
     {
-        if (!$note) {
-            return [
-                'success' => false,
-                'error' => 'Note not found.'
-            ];
-        }
-
         $newFavorite = $favorite === null ? !$note->isFavorite() : $favorite;
         $note->setFavorite($newFavorite);
 
@@ -148,14 +140,13 @@ class NoteService
         ];
     }
 
-    public function deleteNote(Note $note)
+    public function deleteNote(Note $note): array
     {
-        if ($note) {
-            $this->entityManager->remove($note);
-            $this->entityManager->flush();
-            return true;
-        } else {
-            return false;
-        }
+        $this->entityManager->remove($note);
+        $this->entityManager->flush();
+
+        return [
+            'success' => true,
+        ];
     }
 }

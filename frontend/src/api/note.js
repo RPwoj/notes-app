@@ -1,43 +1,29 @@
 import { getStoredToken } from './user.js'
-import { API_URL } from './config.js'
+import { requestJson } from './request.js'
 
 export async function getAllUserNotes() {
-    const token = getStoredToken();
-
-    const data = await fetch(`${API_URL}/note`, {
+    return requestJson('/note', {
         method: 'GET',
         headers: {
-            Authorization: `Bearer ${token}`
+            Authorization: `Bearer ${getStoredToken()}`
         },
     });
-
-    const result = await data.json();
-
-    return result;
 }
 
 export async function getNote(noteId) {
-    const token = getStoredToken();
-
-    const data = await fetch(`${API_URL}/note/${noteId}`, {
+    return requestJson(`/note/${noteId}`, {
         method: 'GET',
         headers: {
-            Authorization: `Bearer ${token}`
+            Authorization: `Bearer ${getStoredToken()}`
         },
     });
-
-    const result = await data.json();
-
-    return result;
 }
 
 export async function createNote(data) {
-    const token = getStoredToken();
-
-    const response = await fetch(`${API_URL}/note`, {
+    return requestJson('/note', {
         method: 'POST',
         headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getStoredToken()}`,
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -45,23 +31,13 @@ export async function createNote(data) {
             content: data.content,
         }),
     });
-
-    if (!response.ok) {
-        throw new Error('Failed to create note');
-    }
-
-    const result = await response.json();
-    return result;
 }
 
 export async function updateNote(id, title, content) {
-    console.log(`updating note: id=${id}, title=${title}, content=${content}`)
-    const token = getStoredToken();
-
-    const response = await fetch(`${API_URL}/note/${id}`, {
+    return requestJson(`/note/${id}`, {
         method: 'PATCH',
         headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getStoredToken()}`,
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -69,38 +45,23 @@ export async function updateNote(id, title, content) {
             content: content,
         }),
     });
-
-    const result = await response.json();
-    return result;
 }
 
 export async function deleteNote(id) {
-    console.log(`delete note: ${id}`);
-    const token = getStoredToken();
-
-    const response = await fetch(`${API_URL}/note/${id}`, {
+    return requestJson(`/note/${id}`, {
         method: 'DELETE',
         headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getStoredToken()}`,
             'Content-type': 'application/json'
         }
     });
-
-    const result = await response.json();
-    return result;
 }
 
 export async function makeSummary() {
-    const token = getStoredToken();
-
-    const data = await fetch(`${API_URL}/notes-summary`, {
+    return requestJson('/notes-summary', {
         method: 'POST',
         headers: {
-            Authorization: `Bearer ${token}`
+            Authorization: `Bearer ${getStoredToken()}`
         },
     });
-
-    const result = await data.json();
-
-    return result;
 }

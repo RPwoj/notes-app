@@ -1,4 +1,5 @@
 import { API_URL } from './config.js'
+import { requestJson } from './request.js'
 
 const TOKEN_KEY = 'auth_token'
 
@@ -35,20 +36,14 @@ export async function isLoggedIn() {
 }
 
 export async function login(username, password) {
-    const response = await fetch(`${API_URL}/login`, {
+    const data = await requestJson('/login', {
         method: 'POST',
         credentials: 'include',
         headers: {
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({ email: username, password }),
-    })
-
-    const data = await response.json()
-
-    if (!response.ok) {
-        throw new Error(data.message || 'Login failed')
-    }
+    }, { includeToken: true })
 
     if (data.token) {
         localStorage.setItem(TOKEN_KEY, data.token)
@@ -59,7 +54,7 @@ export async function login(username, password) {
 }
 
 export async function register(username, password) {
-    const response = await fetch(`${API_URL}/register`, {
+    return requestJson('/register', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -67,45 +62,20 @@ export async function register(username, password) {
         },
         body: JSON.stringify({ email: username, password: password }),
     })
-
-    const responseBody = await response.text()
-    let data
-
-    try {
-        data = responseBody ? JSON.parse(responseBody) : {}
-    } catch {
-        throw new Error(`Registration failed (HTTP ${response.status})`)
-    }
-
-    if (!response.ok) {
-        const errorMessage = Array.isArray(data.errors)
-            ? data.errors.join(' ')
-            : data.error || data.message || 'Registration failed'
-        throw new Error(errorMessage)
-    }
-
-    return data
 }
 
 export async function getUserData() {
     const token = getStoredToken()
-    const response = await fetch(`${API_URL}/current-user`, {
+    return requestJson('/current-user', {
         method: 'GET',
         headers: {
             Authorization: `Bearer ${token}`,
         },
     })
-    const result = await response.json()
-
-    if (!response.ok) {
-        throw new Error(result.error || result.message || 'Unable to load account details.')
-    }
-
-    return result
 }
 
 export async function updateUser(data) {
-    const response = await fetch(`${API_URL}/edit-user`, {
+    return requestJson('/edit-user', {
         method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',
@@ -113,30 +83,13 @@ export async function updateUser(data) {
         },
         body: JSON.stringify(data),
     })
-    const result = await response.json()
-
-    if (!response.ok) {
-        const errorMessage = Array.isArray(result.errors)
-            ? result.errors.join(' ')
-            : result.error || result.message || 'Unable to update your account.'
-        throw new Error(errorMessage)
-    }
-
-    return result
 }
 
 export async function deleteUser() {
-    const response = await fetch(`${API_URL}/user`, {
+    return requestJson('/user', {
         method: 'DELETE',
         headers: {
             Authorization: `Bearer ${getStoredToken()}`,
         },
     })
-    const result = await response.json()
-
-    if (!response.ok) {
-        throw new Error(result.error || result.message || 'Unable to delete your account.')
-    }
-
-    return result
 }

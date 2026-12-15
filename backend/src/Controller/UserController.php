@@ -16,6 +16,7 @@ use App\Repository\UserRepository;
 use App\Service\UserService;
 use App\Service\EmailService;
 use App\Entity\User as UserEntity;
+use App\Http\ApiResponse;
 
 final class UserController extends AbstractController
 {
@@ -37,18 +38,22 @@ final class UserController extends AbstractController
     {
         $user = $this->getUser();
         if (!$user instanceof UserEntity) {
-            return $this->json(['error' => 'You must be logged in to update your account.'], 401);
+            return ApiResponse::error('unauthorized', 'Authentication required.', 401);
         }
 
         $userData = $this->userService->getUserData($user);
 
-        return new JsonResponse($userData);
+        return ApiResponse::success($userData);
     }
 
     #[Route('/register', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
         $requestData = json_decode($request->getContent(), true);
+        if (!is_array($requestData)) {
+            return ApiResponse::error('invalid_json', 'Invalid JSON.', 400);
+        }
+
         $dto = new UserPostDto();
         $dto->password = $requestData['password'] ?? null;
         $dto->email = $requestData['email'] ?? null;
@@ -61,26 +66,30 @@ final class UserController extends AbstractController
                 $errorsArray[] = $error->getMessage();
             }
 
-            return $this->json(['errors' => $errorsArray], 400);
+            return ApiResponse::error('validation_failed', 'The submitted account details are invalid.', 400, $errorsArray);
         }
     
         $data = $this->userService->createUser($dto);
-        if (isset($data['error'])) {
-            return $this->json(['error' => $data['error']], 400);
-        }
-        
-        $confirmationToken = $data['confirmationToken'] ?? null;
-        if (!$confirmationToken) {
-            return $this->json(['error' => 'Failed to create user.'], 400);
+        if (!$data['success']) {
+            $isConflict = ($data['errorCode'] ?? null) === 'email_exists';
+            return ApiResponse::error(
+                $isConflict ? 'email_exists' : 'registration_failed',
+                $data['message'] ?? 'Unable to create account.',
+                $isConflict ? 409 : 500,
+            );
         }
 
         $this->emailService->sendEmail(
             $dto->email,
             'Confirm your account',
-            'Please click the following link to confirm your account: <a href="' . rtrim($this->backendUrl, '/') . '/confirm?token=' . rawurlencode($confirmationToken) . '">Confirm Account</a>'
+            'Please click the following link to confirm your account: <a href="' . rtrim($this->backendUrl, '/') . '/confirm?token=' . rawurlencode($data['confirmationToken']) . '">Confirm Account</a>'
         );
 
-        return new JsonResponse($data);
+        return ApiResponse::success([
+            'id' => $data['id'],
+            'email' => $data['email'],
+            'message' => $data['message'],
+        ], 201);
     }
 
     #[Route('/confirm', methods: ['GET'])]
@@ -89,9 +98,7 @@ final class UserController extends AbstractController
         $token = $request->query->get('token');
 
         if (!$token) {
-            return $this->json([
-                'error' => 'Token is required.',
-            ], 400);
+            return ApiResponse::error('token_required', 'Token is required.', 400);
         }
 
         $result = $this->userService->confirmUser($token);
@@ -99,9 +106,7 @@ final class UserController extends AbstractController
         if ($result['success']) {
             return $this->redirect(rtrim($this->frontendUrl, '/') . '/login?confirmed=1');
         } else {
-            return $this->json([
-                'error' => $result['message'],
-            ], 400);
+            return ApiResponse::error('confirmation_failed', $result['message'], 400);
         }
     }
 
@@ -111,10 +116,14 @@ final class UserController extends AbstractController
         $user = $this->getUser();
 
         if (!$user instanceof UserEntity) {
-            return $this->json(['error' => 'You must be logged in to update your account.'], 401);
+            return ApiResponse::error('unauthorized', 'Authentication required.', 401);
         }
 
         $requestData = json_decode($request->getContent(), true);
+        if (!is_array($requestData)) {
+            return ApiResponse::error('invalid_json', 'Invalid JSON.', 400);
+        }
+
         $dto = new UserPatchDto();
         $dto->email = $requestData['email'] ?? null;
         $dto->password = $requestData['password'] ?? null;
@@ -128,7 +137,7 @@ final class UserController extends AbstractController
                 $errorsArray[] = $error->getMessage();
             }
 
-            return $this->json(['errors' => $errorsArray], 400);
+            return ApiResponse::error('validation_failed', 'The submitted account details are invalid.', 400, $errorsArray);
         }
 
         $result = $this->userService->editUser($user, $dto);
@@ -142,10 +151,10 @@ final class UserController extends AbstractController
                 );
             }
 
-            return $this->json(['message' => $result['message']]);
+            return ApiResponse::success(['message' => $result['message']]);
         }
 
-        return $this->json(['error' => $result['message'] ?? 'Unable to update your account.'], 400);
+        return ApiResponse::error('update_failed', $result['message'] ?? 'Unable to update your account.', 400);
     }
 
     #[Route('/user', methods: ['DELETE'])]
@@ -154,16 +163,16 @@ final class UserController extends AbstractController
         $user = $this->getUser();
 
         if (!$user instanceof UserEntity) {
-            return $this->json(['error' => 'Not authenticated.'], 401);
+            return ApiResponse::error('unauthorized', 'Authentication required.', 401);
         }
 
         $result = $this->userService->deleteUser($user);
 
         if (!empty($result['success'])) {
-            return $this->json(['message' => $result['message']]);
+            return ApiResponse::success(['message' => $result['message']]);
         }
 
-        return $this->json(['error' => $result['message'] ?? 'Unable to delete user.'], 400);
+        return ApiResponse::error('delete_failed', $result['message'] ?? 'Unable to delete user.', 500);
     }
 
     #[Route('/check-login', methods: ['GET'])]
@@ -172,10 +181,10 @@ final class UserController extends AbstractController
         $user = $this->getUser();
 
         if (!$user instanceof UserEntity) {
-            return $this->json(['authenticated' => false], 401);
+            return ApiResponse::error('unauthorized', 'Authentication required.', 401);
         }
 
-        return $this->json([
+        return ApiResponse::success([
             'authenticated' => true,
             'user' => [
                 'id' => $user->getId(),
