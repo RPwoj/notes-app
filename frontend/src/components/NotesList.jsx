@@ -103,11 +103,11 @@ export default function NotesList({ notes }) {
         notes.map((note) => <NoteItem key={note.id} note={note} />)
       ) : (
         <div className="notes-list__empty">
-          <span className="notes-list__empty-mark" aria-hidden="true">✳</span>
+          <span className="notes-list__empty-mark" aria-hidden="true">:(</span>
           <h2>Nothing here yet</h2>
           <p>Your notes will show up here when you create them.</p>
         </div>
-      )}
-    </section>
+        )}
+      </section>
   )
 }

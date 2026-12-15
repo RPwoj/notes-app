@@ -9,6 +9,7 @@ export default function Notes() {
   const [formVisible, setFormVisible] = useState(false);
   const [addedNote, setAddedNote] = useState(null);
   const [summary, setSummary] = useState(null);
+  const [summaryWarning, setSummaryWarning] = useState('');
 
   useEffect(() => {
     getAllUserNotes()
@@ -32,6 +33,12 @@ export default function Notes() {
   },[addedNote]);
 
   const showSummary = async () => {
+    if (notes.length === 0) {
+      setSummaryWarning('Add a note before generating an AI summary.');
+      return;
+    }
+
+    setSummaryWarning('');
     const summaryData = await makeSummary();
     setSummary(summaryData.summary);
   }
@@ -50,9 +57,8 @@ export default function Notes() {
     <main className="notes-page">
       <header className="notes-page__header">
         <div>
-          <p className="notes-page__eyebrow">Your space</p>
-          <h1>Notes</h1>
-          <p className="notes-page__description">A calm place for everything on your mind.</p>
+          <h1>Your notes</h1>
+          <p className="notes-page__description">Add notes and generate a summary.</p>
         </div>
         <span
           className="notes-page__count"
@@ -62,6 +68,9 @@ export default function Notes() {
         </span>
       </header>
       <div className="notes-summary">
+        {summaryWarning && (
+          <p className="notes-summary__warning" role="alert">{summaryWarning}</p>
+        )}
         {formattedSummary && (
           <p
             className="notes-summary__text"

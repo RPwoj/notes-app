@@ -5,6 +5,11 @@
 	margin: 0 auto;
 	padding: 3.5rem 0 5rem;
 
+	.notes-summary__warning {
+		margin-bottom: 1rem;
+		color: var(--color-error);
+	}
+
 	.form-container {
 		display: grid;
 		grid-template-rows: 0fr;
