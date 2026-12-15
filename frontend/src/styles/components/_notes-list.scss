@@ -4,6 +4,7 @@
 	display: grid;
 	grid-template-columns: 1fr;
 	gap: 1rem;
+	margin-top: 1rem;
 
 	&__empty {
 		grid-column: 1 / -1;

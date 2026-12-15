@@ -10,6 +10,8 @@ export default function Notes() {
   const [addedNote, setAddedNote] = useState(null);
   const [summary, setSummary] = useState(null);
   const [summaryWarning, setSummaryWarning] = useState('');
+  const [summaryVisible, setSummaryVisible] = useState(false);
+  const [summaryLoading, setSummaryLoading] = useState(false);
 
   useEffect(() => {
     getAllUserNotes()
@@ -32,26 +34,37 @@ export default function Notes() {
       });
   },[addedNote]);
 
-  const showSummary = async () => {
+  const toggleSummary = () => {
+    if (summaryVisible) {
+      setSummaryVisible(false);
+    } else {
+      setSummaryWarning('');
+      setSummaryVisible(true);
+      if (notes.length > 0 && !summary && !summaryLoading) {
+        generateSummary();
+      }
+    }
+  }
+
+  const generateSummary = async () => {
     if (notes.length === 0) {
-      setSummaryWarning('Add a note before generating an AI summary.');
       return;
     }
 
     setSummaryWarning('');
-    const summaryData = await makeSummary();
-    setSummary(summaryData.summary);
+    setSummaryLoading(true);
+    try {
+      const summaryData = await makeSummary();
+      setSummary(summaryData.summary);
+    } catch (error) {
+      setSummaryWarning(error.message || 'Unable to generate an AI summary.');
+    } finally {
+      setSummaryLoading(false);
+    }
   }
   
   
   const showForm = () => setFormVisible((visible) => !visible);
-  const formattedSummary = summary
-    ? summary
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/\r?\n/g, '<br />')
-    : '';
 
   return (
     <main className="notes-page">
@@ -67,25 +80,67 @@ export default function Notes() {
           {notes.length} {notes.length === 1 ? 'note' : 'notes'}
         </span>
       </header>
-      <div className="notes-summary">
-        {summaryWarning && (
-          <p className="notes-summary__warning" role="alert">{summaryWarning}</p>
-        )}
-        {formattedSummary && (
-          <p
-            className="notes-summary__text"
-            dangerouslySetInnerHTML={{ __html: formattedSummary }}
-          />
-        )}
+      <div className="notes-page__actions">
+        <Button
+          text={summaryVisible ? 'Hide AI summary' : summary || summaryLoading ? 'View AI summary' : 'Summarize my notes'}
+          onclickfunction={toggleSummary}
+          classes="btn--ai"
+          aria-expanded={summaryVisible}
+          aria-controls="ai-summary-panel"
+        />
+        <Button
+          onclickfunction={showForm}
+          aria-expanded={formVisible}
+          aria-controls="note-form-panel"
+          text={formVisible ? 'Hide note form' : 'Add note'}
+          classes="btn--green"
+        />
       </div>
-      <Button text="ai summary" onclickfunction={showSummary} classes="btn--ai" />
-      <Button
-        onclickfunction={showForm}
-        aria-expanded={formVisible}
-        text={formVisible ? 'Hide note form' : 'Add note'}
-        classes="btn--green"
-      />
+      <section
+        id="ai-summary-panel"
+        className={`summary-container${summaryVisible ? ' summary-container--open' : ''}`}
+        aria-hidden={!summaryVisible}
+        aria-labelledby="ai-summary-title"
+      >
+        <div className="notes-summary__panel">
+          <div className="notes-summary__header">
+            <h2 id="ai-summary-title">AI summary</h2>
+            {summary && (
+              <Button
+                text={summaryLoading ? 'Generating...' : 'Regenerate'}
+                onclickfunction={generateSummary}
+                classes="btn--ai"
+                disabled={summaryLoading}
+              />
+            )}
+          </div>
+          {notes.length === 0 ? (
+            <div className="notes-summary__empty">
+              <p>Add a note first to generate a summary.</p>
+              <Button
+                text="Add a note"
+                onclickfunction={() => setFormVisible(true)}
+                classes="btn--green"
+              />
+            </div>
+          ) : (
+            <>
+              {summaryLoading && (
+                <p className="notes-summary__status" role="status">Creating a summary of your notes...</p>
+              )}
+              {summaryWarning && (
+                <div className="notes-summary__error">
+                  <p className="notes-summary__warning" role="alert">{summaryWarning}</p>
+                  <Button text="Try again" onclickfunction={generateSummary} classes="btn--ai" />
+                </div>
+              )}
+              {summary && <p className="notes-summary__text">{summary}</p>}
+            </>
+          )}
+        </div>
+      </section>
       <div
+        id="note-form-panel"
         className={`form-container${formVisible ? ' form-container--open' : ''}`}
         aria-hidden={!formVisible}
       >
