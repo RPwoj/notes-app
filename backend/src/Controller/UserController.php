@@ -154,7 +154,13 @@ final class UserController extends AbstractController
             return ApiResponse::success(['message' => $result['message']]);
         }
 
-        return ApiResponse::error('update_failed', $result['message'] ?? 'Unable to update your account.', 400);
+        $isProtectedAccount = ($result['errorCode'] ?? null) === 'protected_account';
+
+        return ApiResponse::error(
+            $isProtectedAccount ? 'protected_account' : 'update_failed',
+            $result['message'] ?? 'Unable to update your account.',
+            $isProtectedAccount ? 403 : 400,
+        );
     }
 
     #[Route('/user', methods: ['DELETE'])]
@@ -172,7 +178,13 @@ final class UserController extends AbstractController
             return ApiResponse::success(['message' => $result['message']]);
         }
 
-        return ApiResponse::error('delete_failed', $result['message'] ?? 'Unable to delete user.', 500);
+        $isProtectedAccount = ($result['errorCode'] ?? null) === 'protected_account';
+
+        return ApiResponse::error(
+            $isProtectedAccount ? 'protected_account' : 'delete_failed',
+            $result['message'] ?? 'Unable to delete user.',
+            $isProtectedAccount ? 403 : 500,
+        );
     }
 
     #[Route('/check-login', methods: ['GET'])]

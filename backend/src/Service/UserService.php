@@ -10,6 +10,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserService
 {
+    private const PROTECTED_ACCOUNT_EMAIL = 'test@ytq.pl';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private UserPasswordHasherInterface $passwordHasher
@@ -110,6 +112,14 @@ class UserService
 
     public function editUser(User $user, UserPatchDto $dto): array
     {
+        if ($this->isProtectedAccount($user)) {
+            return [
+                'success' => false,
+                'errorCode' => 'protected_account',
+                'message' => 'This account cannot be edited or deleted.',
+            ];
+        }
+
         $passwordProvided = $dto->password !== null || $dto->passwordRepeated !== null;
         $emailProvided = $dto->email !== null;
 
@@ -185,6 +195,14 @@ class UserService
 
     public function deleteUser(User $user): array
     {
+        if ($this->isProtectedAccount($user)) {
+            return [
+                'success' => false,
+                'errorCode' => 'protected_account',
+                'message' => 'This account cannot be edited or deleted.',
+            ];
+        }
+
         $this->entityManager->remove($user);
         $this->entityManager->flush();
 
@@ -192,5 +210,12 @@ class UserService
             'success' => true,
             'message' => 'User ' . $user->getEmail() . ' deleted successfully.'
         ];
+    }
+
+    private function isProtectedAccount(User $user): bool
+    {
+        $email = $user->getEmail();
+
+        return $email !== null && strcasecmp($email, self::PROTECTED_ACCOUNT_EMAIL) === 0;
     }
 }
