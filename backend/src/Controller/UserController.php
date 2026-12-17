@@ -82,7 +82,9 @@ final class UserController extends AbstractController
         $this->emailService->sendEmail(
             $dto->email,
             'Confirm your account',
-            'Please click the following link to confirm your account: <a href="' . rtrim($this->backendUrl, '/') . '/confirm?token=' . rawurlencode($data['confirmationToken']) . '">Confirm Account</a>'
+            'Please click the button below to confirm your account.',
+            rtrim($this->backendUrl, '/') . '/confirm?token=' . rawurlencode($data['confirmationToken']),
+            'Confirm Account'
         );
 
         return ApiResponse::success([
@@ -147,7 +149,9 @@ final class UserController extends AbstractController
                 $this->emailService->sendEmail(
                     $result['pendingEmail'],
                     'Confirm your new email address',
-                    'Please confirm your new email address by clicking the following link: <a href="' . rtrim($this->backendUrl, '/') . '/confirm?token=' . rawurlencode($result['emailConfirmationToken']) . '">Confirm email address</a>'
+                    'Please confirm your new email address using the button below.',
+                    rtrim($this->backendUrl, '/') . '/confirm?token=' . rawurlencode($result['emailConfirmationToken']),
+                    'Confirm email address'
                 );
             }
 
