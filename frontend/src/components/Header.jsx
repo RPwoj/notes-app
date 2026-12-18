@@ -31,7 +31,7 @@ export default function Header() {
 
     return (
         <header className="app-header">
-            <Link className="app-header__brand" to={loggedIn ? '/notes' : '/login'}>
+            <Link className="app-header__brand" to="/">
                 Notes
             </Link>
             <nav aria-label="Main navigation">

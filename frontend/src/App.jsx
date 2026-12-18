@@ -1,6 +1,7 @@
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Notes from './pages/Notes.jsx'
+import Home from './pages/Home.jsx'
 import MyAccount from './pages/MyAccount.jsx'
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
 import Header from './components/Header.jsx'
@@ -44,6 +45,14 @@ function App() {
     <BrowserRouter>
     <Header />
       <Routes>
+        <Route
+          path="/"
+          element={
+            <AuthRoute requireLogin={false} allowLoggedIn>
+              <Home />
+            </AuthRoute>
+          }
+        />
         <Route
           path="/login"
           element={
