@@ -57,9 +57,9 @@ export default function Register() {
                         <input
                             type="checkbox"
                             id="acceptPolicy"
-                            {...register('acceptPolicy', { required: 'You must accept the privacy policy and terms of service' })}
+                            {...register('acceptPolicy', { required: 'You must accept the privacy policy' })}
                         />
-                        I agree to the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="/terms-of-service" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
+                        I agree to the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
                     </label>
                     {errors.acceptPolicy && <span className="error">{errors.acceptPolicy.message}</span>}
                 </div>

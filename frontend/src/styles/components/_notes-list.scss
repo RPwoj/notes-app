@@ -56,9 +56,13 @@
 	border: 1px solid var(--color-border);
 	background: var(--color-surface);
 	box-shadow: var(--shadow-card);
-
+	
 	.note-details {
 		display: none;
+
+		> * + * {
+			margin-top: .5rem;
+		}
 	}
 
 	&.details-visible .note-details {
@@ -70,22 +74,17 @@
 		color: var(--color-ink);
 		font-size: 1.5rem;
 		font-weight: 600;
-		letter-spacing: -.025rem;
-		line-height: 1.35;
 	}
 
 	&__text {
-		margin-top: .7rem;
 		color: var(--color-muted);
-		font-size: .92rem;
-		line-height: 1.7;
 		overflow-wrap: anywhere;
 		white-space: pre-wrap;
 	}
 
 	&__actions {
 		display: flex;
-		gap: 1.1rem;
+		gap: 1rem;
 		margin-top: auto;
 		padding-top: 1.5rem;
 	}

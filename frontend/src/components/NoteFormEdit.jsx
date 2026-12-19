@@ -48,7 +48,7 @@ export default function NoteFormEdit(props) {
                 <label htmlFor="content">Content</label>
                 <textarea name="content" {...register('content')} value={currentContent} onChange={e => setCurrentContent(e.target.value)} />
                 <Button type="submit" text="Save changes" />
-                <Button text="abort" />
+                <Button onclickfunction={props.onCancel} text="Abort" />
             </form>
         </div>
     )

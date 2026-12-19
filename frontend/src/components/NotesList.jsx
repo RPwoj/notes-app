@@ -71,7 +71,7 @@ function NoteItem({ note }) {
     >
       <div className="notes-card__body">
         <h2 className="notes-card__title">{noteTitle}</h2>
-        <p className="notes-card__text">{noteExcerpt}</p>
+        {!detailsVisible && <p className="notes-card__text">{noteExcerpt}</p>}
         {details && <NoteItemDetails noteDetails={details} />}
         <Button
           className="btn btn--yellow btn--show-details"
@@ -88,8 +88,12 @@ function NoteItem({ note }) {
       </div>
       {isEditing && (
         <div className="edit-form-holder">
-          <Button className="notes-card__action notes-card__action--edit" onclickfunction={() => setIsEditing(false)} text="close" />
-          <NoteFormEdit id={note.id} editTitle={setNoteTitle} editExcerpt={setNoteExcerpt} />
+          <NoteFormEdit
+            id={note.id}
+            editTitle={setNoteTitle}
+            editExcerpt={setNoteExcerpt}
+            onCancel={() => setIsEditing(false)}
+          />
         </div>
       )}
     </article>
