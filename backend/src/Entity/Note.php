@@ -64,10 +64,11 @@ class Note
 
     public function getExcerpt(): ?string
     {
-       $words = explode(' ', $this->content);
+        $content = $this->content ?? '';
+        $words = explode(' ', $content);
 
         if (count($words) <= 6) {
-            return $this->content;
+            return $content;
         }
 
         return implode(' ', array_slice($words, 0, 6)) . '...';

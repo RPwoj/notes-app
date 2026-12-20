@@ -7,6 +7,7 @@ class NotePostDto
 {
     #[Assert\NotBlank]
     #[Assert\Length(min: 2, max: 60)]
-    public $title;
-    public $content;
+    public ?string $title = null;
+
+    public ?string $content = null;
 }

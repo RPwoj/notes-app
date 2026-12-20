@@ -26,7 +26,7 @@ export default function NoteFormCreate(props) {
                 <label htmlFor="title">Title</label>
                 <input type="text" id="title" name="title" {...register('title', { required: 'Title is required' })} />
                 <label htmlFor="content">Content</label>
-                <textarea id="content" name="content" {...register('content', { required: 'Content is required' })}></textarea>
+                <textarea id="content" name="content" {...register('content')}></textarea>
                 <div className="error-message">
                     {errorMessage && <span>{errorMessage}</span>}
                 </div>

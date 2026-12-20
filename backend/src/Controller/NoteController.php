@@ -67,7 +67,7 @@ final class NoteController extends AbstractController
 
         $dto = new NotePostDto();
         $dto->title = $data['title'] ?? null;
-        $dto->content = $data['content'] ?? null;
+        $dto->content = $data['content'] ?? '';
         $errors = $validator->validate($dto);
 
         if (count($errors) > 0) {
