@@ -16,6 +16,16 @@
 		box-shadow: var(--shadow-card);
 	}
 
+	.registration-notice {
+		margin: 0 0 .75rem;
+		padding: .75rem;
+		border: 1px solid var(--color-border);
+		background: var(--color-accent-soft);
+		color: var(--color-ink);
+		font-size: .875rem;
+		line-height: 1.5;
+	}
+
 	.success-message {
 		display: grid;
 		justify-items: center;

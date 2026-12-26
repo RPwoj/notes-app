@@ -2,7 +2,7 @@ export default function PrivacyPolicy() {
     return (
         <main className="privacy-policy">
             <h1>Privacy policy</h1>
-            <p className="privacy-policy__updated">Last updated: 13 December 2026</p>
+            <p className="privacy-policy__updated">Last updated: 26 December 2026</p>
 
             <p className="privacy-policy__notice">
                 This is a non-commercial portfolio and learning project. I do not sell
@@ -51,9 +51,10 @@ export default function PrivacyPolicy() {
             <section>
                 <h2>How long is information kept?</h2>
                 <p>
-                    Your account information and notes stay in the app until you delete
-                    your account. Deleting your account removes them from the app database.
-                    No backups are currently made.
+                    Accounts other than test@ytq.pl and their notes are automatically
+                    deleted during the hourly cleanup, which runs at the start of each
+                    hour. A newly registered account may therefore be deleted in less
+                    than one hour. No backups are currently made.
                 </p>
             </section>
 
