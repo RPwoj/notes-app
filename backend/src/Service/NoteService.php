@@ -12,6 +12,8 @@ use App\Entity\User;
 
 class NoteService
 {
+    private const MAX_NOTES_PER_USER = 10;
+
     private EntityManagerInterface $entityManager;
     private ValidatorInterface $validator;
 
@@ -48,6 +50,15 @@ class NoteService
 
     public function createNote(User $user, NotePostDto $dto): array
     {
+        $noteCount = $this->entityManager->getRepository(Note::class)->count(['owner' => $user]);
+        if ($noteCount >= self::MAX_NOTES_PER_USER) {
+            return [
+                'success' => false,
+                'errorCode' => 'note_limit_reached',
+                'message' => sprintf('You can have at most %d notes.', self::MAX_NOTES_PER_USER),
+            ];
+        }
+
         $datetime = new DateTime('now', new DateTimeZone('Europe/Warsaw'));
         $note = new Note();
         $note->setTitle($dto->title);

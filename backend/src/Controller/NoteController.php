@@ -83,6 +83,10 @@ final class NoteController extends AbstractController
         $result = $noteService->createNote($user, $dto);
         
         if (!$result['success']) {
+            if (($result['errorCode'] ?? null) === 'note_limit_reached') {
+                return ApiResponse::error('note_limit_reached', $result['message'], 409);
+            }
+
             return ApiResponse::error('create_failed', 'Unable to create note.', 500);
         }
 
