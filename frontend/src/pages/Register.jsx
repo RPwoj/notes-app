@@ -10,7 +10,7 @@ export default function Register() {
     const [errorMessage, setErrorMessage] = useState('');
     const [successMessage, setSuccessMessage] = useState('');
     const navigate = useNavigate();
-
+    const passwordPattern = /^(?=.*\p{L})(?=.*\p{N})(?=.*[\p{P}\p{S}]).+$/u;
 
     const checkPasswordsMatch = (value) => {
         const password = document.getElementById('password').value;
@@ -54,7 +54,20 @@ export default function Register() {
                 <label htmlFor="email">email</label>
                 <input type="email" id="email" name="email" {...register('email', { required: 'Email is required' })} />
                 <label htmlFor="password">password</label>
-                <input type="password" id="password" name="password" {...register('password', { required: 'Password is required' })} />
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    {...register('password', {
+                        required: 'Password is required',
+                        minLength: { value: 8, message: 'Password must be at least 8 characters' },
+                        maxLength: { value: 128, message: 'Password must be no more than 128 characters' },
+                        pattern: {
+                            value: passwordPattern,
+                            message: 'Password must contain a letter, a number, and a special character.',
+                        },
+                    })}
+                />
                 <label htmlFor="repeatPassword">repeat password</label>
                 <input type="password" id="repeatPassword" name="repeatPassword" {...register('repeatPassword', { required: 'Please repeat your password' })} />
                 <div className="policy-consent">

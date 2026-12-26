@@ -121,8 +121,12 @@ export default function MyAccount() {
                                     autoComplete="new-password"
                                     {...registerPassword('password', {
                                         required: 'Password is required',
-                                        minLength: { value: 4, message: 'Password must be at least 4 characters' },
-                                        maxLength: { value: 10, message: 'Password must be no more than 10 characters' },
+                                        minLength: { value: 8, message: 'Password must be at least 8 characters' },
+                                        maxLength: { value: 128, message: 'Password must be no more than 128 characters' },
+                                        pattern: {
+                                            value: /^(?=.*\p{L})(?=.*\p{N})(?=.*[\p{P}\p{S}]).+$/u,
+                                            message: 'Password must contain a letter, a number, and a special character.',
+                                        },
                                     })}
                                 />
                                 {passwordErrors.password && (
