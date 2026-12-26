@@ -196,7 +196,13 @@ final class NoteController extends AbstractController
         }
 
         try {
-            return ApiResponse::success($aiService->makeSummary($user));
+            $result = $aiService->makeSummary($user);
+
+            if (($result['errorCode'] ?? null) === 'ai_summary_limit_reached') {
+                return ApiResponse::error($result['errorCode'], $result['message'], 429);
+            }
+
+            return ApiResponse::success($result);
         } catch (HttpClientException|\RuntimeException|\UnexpectedValueException|\JsonException) {
             return ApiResponse::error('summary_unavailable', 'Unable to generate a summary right now.', 502);
         }

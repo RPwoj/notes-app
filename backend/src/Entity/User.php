@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -47,6 +48,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(type: 'boolean')]
     private bool $isConfirmed = false;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $lastAiUsage = null;
+
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    private int $aiUsed = 0;
 
     public function __construct()
     {
@@ -102,6 +109,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setIsConfirmed(bool $isConfirmed): static
     {
         $this->isConfirmed = $isConfirmed;
+
+        return $this;
+    }
+
+    public function getLastAiUsage(): ?DateTimeImmutable
+    {
+        return $this->lastAiUsage;
+    }
+
+    public function setLastAiUsage(DateTimeImmutable $lastAiUsage): static
+    {
+        $this->lastAiUsage = $lastAiUsage;
+
+        return $this;
+    }
+
+    public function getAiUsed(): int
+    {
+        return $this->aiUsed;
+    }
+
+    public function setAiUsed(int $aiUsed): static
+    {
+        $this->aiUsed = $aiUsed;
 
         return $this;
     }

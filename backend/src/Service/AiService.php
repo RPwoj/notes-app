@@ -2,14 +2,19 @@
 namespace App\Service;
 
 use App\Entity\User;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class AiService
 {
+    private const MAX_SUMMARIES_PER_HOUR = 3;
+
     public function __construct(
         private readonly NoteService $noteService,
         private readonly HttpClientInterface $httpClient,
+        private readonly EntityManagerInterface $entityManager,
         #[Autowire('%env(ANTHROPIC_API_KEY)%')]
         private readonly string $anthropicApiKey,
     ) {
@@ -17,6 +22,21 @@ class AiService
 
     private function callApi(User $user): array
     {
+        $now = new DateTimeImmutable();
+        $aiUsed = $user->getAiUsed();
+        $lastAiUsage = $user->getLastAiUsage();
+
+        if ($lastAiUsage === null || $lastAiUsage <= $now->modify('-1 hour')) {
+            $aiUsed = 0;
+        }
+
+        if ($aiUsed >= self::MAX_SUMMARIES_PER_HOUR) {
+            return [
+                'errorCode' => 'ai_summary_limit_reached',
+                'message' => 'You have reached the limit of 3 summaries per hour.',
+            ];
+        }
+
         $notes = $this->noteService->getNotes($user);
         $dataToSummary = [
             'titles' => [],
@@ -66,6 +86,10 @@ class AiService
 
         foreach ($response['content'] ?? [] as $content) {
             if (($content['type'] ?? null) === 'text' && is_string($content['text'] ?? null)) {
+                $user->setAiUsed($aiUsed + 1);
+                $user->setLastAiUsage(new DateTimeImmutable());
+                $this->entityManager->flush();
+
                 return ['summary' => $content['text']];
             }
         }
