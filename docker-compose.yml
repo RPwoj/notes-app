@@ -18,6 +18,19 @@ services:
     volumes:
       - /opt/notes-app/backend:/var/www/html
 
+  user-cleanup:
+    build: backend
+    entrypoint: ["/usr/local/bin/cron-entrypoint.sh"]
+    depends_on:
+      - db
+    environment:
+      MYSQL_HOST: db
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-notes}
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    volumes:
+      - /opt/notes-app/backend:/var/www/html
+
   nginx:
     image: nginx:latest
     depends_on:
