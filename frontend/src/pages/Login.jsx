@@ -25,7 +25,7 @@ export default function Login() {
 
     const onSubmit = async (data) => {
         try {
-            await loginUser(data.email, data.password);
+            await loginUser(data.email, data.password, data.website);
             window.location.assign('/notes');
         } catch {
             setLoginError('wrong email or password');
@@ -42,6 +42,16 @@ export default function Login() {
                     </p>
                 )}
                 <form onSubmit={handleSubmit(onSubmit)}>
+                    <div className="honeypot-field" aria-hidden="true">
+                        <label htmlFor="website">Website</label>
+                        <input
+                            type="text"
+                            id="website"
+                            tabIndex={-1}
+                            autoComplete="off"
+                            {...register('website')}
+                        />
+                    </div>
                     <div className="form-group">
                         <label htmlFor="email">Email</label>
                         <input

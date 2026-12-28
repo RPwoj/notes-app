@@ -54,6 +54,17 @@ final class UserController extends AbstractController
             return ApiResponse::error('invalid_json', 'Invalid JSON.', 400);
         }
 
+        $honeypot = $requestData['website'] ?? null;
+        if ($honeypot !== null && $honeypot !== '') {
+            $email = is_string($requestData['email'] ?? null) ? $requestData['email'] : '';
+
+            return ApiResponse::success([
+                'id' => null,
+                'email' => $email,
+                'message' => sprintf('User %s created successfully.', $email),
+            ], 201);
+        }
+
         $dto = new UserPostDto();
         $dto->password = $requestData['password'] ?? null;
         $dto->email = $requestData['email'] ?? null;

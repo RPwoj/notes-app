@@ -20,6 +20,11 @@ class AiService
     ) {
     }
 
+    /**
+     * Counts only successful summaries and resets the count after an hour without use.
+     *
+     * @return array{summary: string}|array{errorCode: string, message: string}
+     */
     private function callApi(User $user): array
     {
         $now = new DateTimeImmutable();

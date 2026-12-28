@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
@@ -29,8 +30,12 @@ class AppAuthenticator extends AbstractAuthenticator
     public function authenticate(Request $request): Passport
     {
         $data = json_decode($request->getContent(), true);
-        $email = $data['email'] ?? '';
-        $password = $data['password'] ?? '';
+        if (is_array($data) && ($data['website'] ?? null) !== null && $data['website'] !== '') {
+            throw new CustomUserMessageAuthenticationException('Authentication failed.');
+        }
+
+        $email = is_array($data) && is_string($data['email'] ?? null) ? $data['email'] : '';
+        $password = is_array($data) && is_string($data['password'] ?? null) ? $data['password'] : '';
 
         return new Passport(
             new UserBadge($email),

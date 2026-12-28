@@ -37,6 +37,14 @@
 	box-sizing: border-box;
 }
 
+.honeypot-field {
+	position: absolute;
+	left: -10000px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
 .btn {
 	min-height: 3rem;
 	margin-top: .25rem;

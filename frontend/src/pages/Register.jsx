@@ -28,7 +28,7 @@ export default function Register() {
                 return;
             }
 
-            const response = await registerUser(data.email, data.password);
+            const response = await registerUser(data.email, data.password, data.website);
             setSuccessMessage(response.message);
         } catch (error) {
             setErrorMessage(error.message);
@@ -46,6 +46,16 @@ export default function Register() {
                 </div>
             ) : (
             <form onSubmit={handleSubmit(onSubmit)}>
+                <div className="honeypot-field" aria-hidden="true">
+                    <label htmlFor="website">Website</label>
+                    <input
+                        type="text"
+                        id="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        {...register('website')}
+                    />
+                </div>
                 <p className="registration-notice">
                     Accounts other than <strong>test@ytq.pl</strong> and their notes are
                     automatically deleted during the hourly cleanup. It runs at the start

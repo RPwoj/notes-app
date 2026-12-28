@@ -35,14 +35,14 @@ export async function isLoggedIn() {
     return true
 }
 
-export async function login(username, password) {
+export async function login(username, password, website = '') {
     const data = await requestJson('/login', {
         method: 'POST',
         credentials: 'include',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email: username, password }),
+        body: JSON.stringify({ email: username, password, website }),
     }, { includeToken: true })
 
     if (data.token) {
@@ -53,14 +53,14 @@ export async function login(username, password) {
     return data
 }
 
-export async function register(username, password) {
+export async function register(username, password, website = '') {
     return requestJson('/register', {
         method: 'POST',
         credentials: 'include',
         headers: {
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email: username, password: password }),
+        body: JSON.stringify({ email: username, password, website }),
     })
 }
 
