@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\UserRepository;
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -52,12 +53,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?DateTimeImmutable $lastAiUsage = null;
 
+    #[ORM\Column(type: 'datetime_immutable')]
+    private DateTimeImmutable $createdAt;
+
     #[ORM\Column(type: 'integer', options: ['default' => 0])]
     private int $aiUsed = 0;
 
     public function __construct()
     {
         $this->notes = new ArrayCollection();
+        $this->createdAt = new DateTimeImmutable('now', new DateTimeZone('UTC'));
     }
 
     public function getId(): ?int
@@ -116,6 +121,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getLastAiUsage(): ?DateTimeImmutable
     {
         return $this->lastAiUsage;
+    }
+
+    public function getCreatedAt(): DateTimeImmutable
+    {
+        return $this->createdAt;
     }
 
     public function setLastAiUsage(DateTimeImmutable $lastAiUsage): static

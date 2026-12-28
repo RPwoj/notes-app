@@ -21,10 +21,12 @@ WHERE owner_id IN (
     SELECT id
     FROM `user`
     WHERE LOWER(email) <> LOWER('test@ytq.pl')
+      AND created_at <= UTC_TIMESTAMP() - INTERVAL 1 HOUR
 );
 
 DELETE FROM `user`
-WHERE LOWER(email) <> LOWER('test@ytq.pl');
+WHERE LOWER(email) <> LOWER('test@ytq.pl')
+  AND created_at <= UTC_TIMESTAMP() - INTERVAL 1 HOUR;
 
 COMMIT;
 SQL

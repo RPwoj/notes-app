@@ -16,6 +16,20 @@ export default function Home() {
                     {loggedIn ? 'Go to your notes' : 'Log in'}
                 </Link>
             </section>
+            <section className="home-page__notice" aria-labelledby="data-retention-heading">
+                <h2 id="data-retention-heading">An educational project with temporary data</h2>
+                <p>
+                    Your account stays active for at least one hour. After that, your account
+                    and notes are erased during the next cleanup scan, which runs every 15 minutes.
+                </p>
+                <p>
+                    The protected testing account <strong>test@ytq.pl</strong> remains available.
+                    Find its password in the{' '}
+                    <a href="https://github.com/RPwoj/notes-app#readme" target="_blank" rel="noreferrer">
+                        GitHub README
+                    </a>.
+                </p>
+            </section>
         </main>
     );
 }
