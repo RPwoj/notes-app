@@ -9,21 +9,21 @@
 
 :root {
 	font-family: monospace;
-	color: var(--color-ink);
-	background: var(--color-page);
+	color: var(--color-black);
+	background: var(--color-white);
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 
-	--color-page: #ffffff;
-	--color-ink: #000000;
-	--color-muted: #595959;
-	--color-accent: #000000;
-	--color-accent-rgb: 0, 0, 0;
-	--color-accent-soft: #f2f2f2;
-	--color-border: #000000;
-	--color-surface: #ffffff;
+	--color-white: #ffffff;
+	--color-black: #000000;
+	--color-gray: #595959;
+	--color-gray-light: #f2f2f2;
+	--color-yellow: #ffffdc;
+	--color-red: #ffe3e3;
+	--color-green: #deffde;
+	--color-blue: #e7e7ff;
 	--color-success: #24563f;
 	--color-success-soft: #f0f7f1;
 	--color-success-border: #c7dfcf;
@@ -48,9 +48,9 @@
 .btn {
 	min-height: 3rem;
 	margin-top: .25rem;
-	border: 1px solid var(--color-border);
-	background: var(--color-surface);
-	color: var(--color-ink);
+	border: 1px solid var(--color-black);
+	background: var(--color-white);
+	color: var(--color-black);
 	cursor: pointer;
 	font: inherit;
 	font-weight: 600;
@@ -62,7 +62,7 @@
 	}
 
 	&:focus-visible {
-		outline: 3px solid rgba(var(--color-accent-rgb), .3);
+		outline: 3px solid rgba(0, 0, 0, .3);
 		outline-offset: 2px;
 	}
 
@@ -71,19 +71,19 @@
 	}
 
 	&--yellow {
-		background: rgb(255, 255, 220);
+		background: var(--color-yellow);
 	}
 	
 	&--red {
-		background: rgb(255, 227, 227);
+		background: var(--color-red);
 	}
 	
 	&--green {
-		background: rgb(222, 255, 222);
+		background: var(--color-green);
 	}
 	
 	&--blue {
-		background: rgb(231, 231, 255);
+		background: var(--color-blue);
 	}
 }
 
@@ -91,7 +91,7 @@ body {
 	min-width: 320px;
 	min-height: 100vh;
 	margin: 0;
-	background: var(--color-page);
+	background: var(--color-white);
 }
 
 #root {

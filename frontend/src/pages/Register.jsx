@@ -99,7 +99,7 @@ export default function Register() {
                     {errorMessage && <span className="error">{errorMessage}</span>}
                     {successMessage && <span className="success">{successMessage}</span>}
                 </div>
-                <Button type="submit" text="Submit" />
+                <Button type="submit" classes="btn--green" text="Submit" />
             </form>
             )}
         </div>

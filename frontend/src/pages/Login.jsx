@@ -70,7 +70,7 @@ export default function Login() {
                         />
                         {errors.password && <span className="error">{errors.password.message}</span>}
                     </div>
-                    <Button type="submit" text="Login" />
+                    <Button type="submit" classes="btn--blue" text="Login" />
                     <div className="error-message">
                         {loginError && <span>{loginError}</span>}
                     </div>

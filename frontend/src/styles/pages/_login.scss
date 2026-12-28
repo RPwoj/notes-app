@@ -10,20 +10,20 @@
 .login-form {
 	width: min(100%, 420px);
 	padding: 1.75rem 1.25rem;
-	border: 1px solid var(--color-border);
-	background: var(--color-surface);
+	border: 1px solid var(--color-black);
+	background: var(--color-white);
 	box-shadow: var(--shadow-card);
 
 	h2 {
 		margin-bottom: 1.75rem;
-		color: var(--color-ink);
+		color: var(--color-black);
 		font-size: 1.75rem;
 		font-weight: 600;
 	}
 
 	.confirmation-message {
 		margin: -1rem 0 1.25rem;
-		color: var(--color-accent);
+		color: var(--color-black);
 		line-height: 1.5;
 	}
 
@@ -38,7 +38,7 @@
 	}
 
 	label {
-		color: var(--color-ink);
+		color: var(--color-black);
 		font-size: .875rem;
 		font-weight: 600;
 	}
@@ -47,16 +47,16 @@
 		width: 100%;
 		min-height: 3rem;
 		padding: .75rem .875rem;
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--color-black);
 		background: #fff;
-		color: var(--color-ink);
+		color: var(--color-black);
 		font: inherit;
 		transition: border-color 150ms ease, box-shadow 150ms ease;
 
 		&:focus {
-			border-color: var(--color-accent);
+			border-color: var(--color-black);
 			outline: none;
-			box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), .14);
+			box-shadow: 0 0 0 3px rgba(0, 0, 0, .14);
 		}
 	}
 
@@ -65,7 +65,7 @@
 
 		h3 {
 			margin: 0;
-			color: var(--color-ink);
+			color: var(--color-black);
 			font-size: 1rem;
 			font-weight: 600;
 		}
@@ -73,7 +73,7 @@
 		form + form {
 			margin-top: .5rem;
 			padding-top: 1.5rem;
-			border-top: 1px solid var(--color-border);
+			border-top: 1px solid var(--color-black);
 		}
 	}
 
@@ -82,11 +82,11 @@
 		gap: 1.25rem;
 		margin-top: 2rem;
 		padding-top: 1.5rem;
-		border-top: 1px solid var(--color-border);
+		border-top: 1px solid var(--color-black);
 
 		h3 {
 			margin: 0;
-			color: var(--color-ink);
+			color: var(--color-black);
 			font-weight: 600;
 		}
 	}
