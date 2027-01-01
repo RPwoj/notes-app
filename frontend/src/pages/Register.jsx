@@ -58,8 +58,9 @@ export default function Register() {
                 </div>
                 <p className="registration-notice">
                     Accounts other than <strong>test@ytq.pl</strong> and their notes are
-                    automatically deleted during the hourly cleanup. It runs at the start
-                    of each hour, so your account may be deleted in less than one hour.
+                    automatically deleted once the account is more than one hour old.
+                    Cleanup runs every 15 minutes, so deletion may happen shortly after
+                    the one-hour mark.
                 </p>
                 <label htmlFor="email">email</label>
                 <input type="email" id="email" name="email" {...register('email', { required: 'Email is required' })} />
