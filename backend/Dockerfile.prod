@@ -1,0 +1,31 @@
+FROM php:8.4.20-fpm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        cron \
+        default-mysql-client \
+        libpng-dev \
+        libonig-dev \
+        libxml2-dev \
+        zip \
+        unzip \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+COPY --chown=www-data:www-data . .
+COPY docker/users-cleanup /usr/local/etc/users-cleanup.cron
+COPY docker/cron-entrypoint.sh /usr/local/bin/cron-entrypoint.sh
+COPY script.sh /usr/local/bin/users-cleanup.sh
+
+RUN chmod 0755 /usr/local/bin/cron-entrypoint.sh \
+        /usr/local/bin/users-cleanup.sh \
+    && mkdir -p var/cache var/log \
+    && chown -R www-data:www-data var \
+    && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts
+
+EXPOSE 9000
+
+ENTRYPOINT ["php-fpm"]

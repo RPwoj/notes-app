@@ -14,6 +14,7 @@ frontend/.env.*.local
 .github/copilot-instructions.md
 
 mysql_data/
+.env
 .env.local
 
 ###> lexik/jwt-authentication-bundle ###
